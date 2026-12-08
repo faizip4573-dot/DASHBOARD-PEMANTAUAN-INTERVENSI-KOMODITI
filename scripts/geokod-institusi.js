@@ -8,8 +8,8 @@
 // Guna: npm run institusi:geokod   (--semula: geokod semula entri bukan "disahkan")
 const fs = require('node:fs');
 const path = require('node:path');
-const hargaDb = require('../api/services/harga-db.js');
-const IK = require('../api/services/institusi-koordinat.js');
+const hargaDb = require('../lib/services/harga-db.js');
+const IK = require('../lib/services/institusi-koordinat.js');
 
 const ROOT = path.join(__dirname, '..');
 const FAIL_GEO = path.join(ROOT, 'src', 'data', 'geo', 'malaysia_district.geojson');
@@ -34,7 +34,8 @@ function jarakKm(a, b) {
     r = Math.PI / 180;
   const dl = (b.lat - a.lat) * r,
     dn = (b.lon - a.lon) * r;
-  const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2;
+  const x =
+    Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 // Titik tengah daerah daripada GeoJSON (properties lat/lon), dipadankan ikut nama + negeri
@@ -45,11 +46,14 @@ function binaPusat() {
     const n = normGeo(f.properties.name);
     const k = (ALIAS_GEO[n] || n) + '|' + normGeo(f.properties.negeri);
     peta.set(k, { lat: f.properties.lat, lon: f.properties.lon, nama: f.properties.name });
-    if (!peta.has(n)) peta.set(n, { lat: f.properties.lat, lon: f.properties.lon, nama: f.properties.name });
+    if (!peta.has(n))
+      peta.set(n, { lat: f.properties.lat, lon: f.properties.lon, nama: f.properties.name });
   }
   return (negeri, daerah) => {
     const d = normGeo(daerah);
-    return peta.get((ALIAS_GEO[d] || d) + '|' + normGeo(negeri)) || peta.get(ALIAS_GEO[d] || d) || null;
+    return (
+      peta.get((ALIAS_GEO[d] || d) + '|' + normGeo(negeri)) || peta.get(ALIAS_GEO[d] || d) || null
+    );
   };
 }
 // "[PASAR AWAM] BUKIT PAYONG" -> "Pasar Awam Bukit Payong"; "... - BAHAGIAN BORONG" dibuang; label kutipan generik
@@ -88,17 +92,21 @@ function anjak(p, kunci) {
 
 async function utama() {
   const c = hargaDb.bacaCache();
-  if (!c || !c.institusi) throw new Error('Cache harga-institusi.json tiada; jalankan npm run harga:ambil dahulu');
+  if (!c || !c.institusi)
+    throw new Error('Cache harga-institusi.json tiada; jalankan npm run harga:ambil dahulu');
   const senarai = new Map(); // kunci -> {nama, negeri, daerah, peringkat:Set}
   for (const [p, hari] of Object.entries(c.institusi.hari))
     for (const arr of Object.values(hari))
       for (const a of arr) {
         const k = IK.kunci(a[2], a[3], a[7]);
-        if (!senarai.has(k)) senarai.set(k, { nama: a[7], negeri: a[2], daerah: a[3], peringkat: new Set() });
+        if (!senarai.has(k))
+          senarai.set(k, { nama: a[7], negeri: a[2], daerah: a[3], peringkat: new Set() });
         senarai.get(k).peringkat.add(p);
       }
   const lama = IK.muat().konfig;
-  const sedia = new Map(((lama && lama.institusi) || []).map((x) => [IK.kunci(x.negeri, x.daerah, x.nama), x]));
+  const sedia = new Map(
+    ((lama && lama.institusi) || []).map((x) => [IK.kunci(x.negeri, x.daerah, x.nama), x]),
+  );
   const pusat = binaPusat();
   const hasil = [];
   const kiraan = { geokod: 0, kawasan: 0, anggaran: 0, kekal: 0, tiadaDaerah: 0 };
@@ -106,7 +114,12 @@ async function utama() {
   for (const [k, x] of senarai) {
     i++;
     const ada = sedia.get(k);
-    const asas = { nama: x.nama, negeri: x.negeri, daerah: x.daerah, peringkat: [...x.peringkat].sort() };
+    const asas = {
+      nama: x.nama,
+      negeri: x.negeri,
+      daerah: x.daerah,
+      peringkat: [...x.peringkat].sort(),
+    };
     if (ada && (ada.status === 'disahkan' || !SEMULA)) {
       hasil.push({ ...ada, ...asas, status: ada.status });
       kiraan.kekal++;
@@ -133,12 +146,18 @@ async function utama() {
         .filter((z) => !pd || jarakKm(pd, z) <= 50);
       // utamakan pasar/marketplace, kemudian keputusan pertama yang sah
       pilih =
-        sah.find((z) => /marketplace|market/i.test(z.type + ' ' + (z.category || ''))) || sah[0] || null;
+        sah.find((z) => /marketplace|market/i.test(z.type + ' ' + (z.category || ''))) ||
+        sah[0] ||
+        null;
       if (pilih) break;
     }
     let e;
     if (pilih) {
-      const jenisKawasan = generik || /^(village|hamlet|town|suburb|city|neighbourhood|administrative|residential)$/.test(pilih.type);
+      const jenisKawasan =
+        generik ||
+        /^(village|hamlet|town|suburb|city|neighbourhood|administrative|residential)$/.test(
+          pilih.type,
+        );
       e = {
         ...asas,
         lat: +pilih.lat.toFixed(5),
@@ -149,16 +168,29 @@ async function utama() {
       };
       kiraan[e.status]++;
     } else if (pd) {
-      e = { ...asas, ...anjak(pd, k), status: 'anggaran', sumber: 'titik tengah daerah (GeoJSON) + anjakan' };
+      e = {
+        ...asas,
+        ...anjak(pd, k),
+        status: 'anggaran',
+        sumber: 'titik tengah daerah (GeoJSON) + anjakan',
+      };
       kiraan.anggaran++;
     } else {
-      e = { ...asas, lat: null, lon: null, status: 'tiada koordinat', sumber: 'daerah tiada dalam GeoJSON' };
+      e = {
+        ...asas,
+        lat: null,
+        lon: null,
+        status: 'tiada koordinat',
+        sumber: 'daerah tiada dalam GeoJSON',
+      };
       kiraan.tiadaDaerah++;
     }
     hasil.push(e);
     console.log(`${i}/${senarai.size} ${e.status.padEnd(9)} ${x.nama} (${x.daerah}, ${x.negeri})`);
   }
-  hasil.sort((a, b) => (a.negeri + a.daerah + a.nama).localeCompare(b.negeri + b.daerah + b.nama, 'ms'));
+  hasil.sort((a, b) =>
+    (a.negeri + a.daerah + a.nama).localeCompare(b.negeri + b.daerah + b.nama, 'ms'),
+  );
   const out = {
     versi: 1,
     _nota:

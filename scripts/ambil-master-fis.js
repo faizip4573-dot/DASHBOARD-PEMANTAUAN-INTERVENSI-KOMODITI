@@ -5,8 +5,8 @@
 // (had baris executeQueries). Rahsia PBI_* dibaca daripada env/.env dan tidak dicetak. Guna: npm run master:ambil
 const fs = require('node:fs');
 const path = require('node:path');
-const MA = require('../api/services/master-ami.js');
-const DATA_DIR = require('../api/services/laluan-data.js');
+const MA = require('../lib/services/master-ami.js');
+const DATA_DIR = require('../lib/services/laluan-data.js');
 const ROOT = path.join(__dirname, '..');
 const FAIL = process.env.MASTER_AMI_FILE || path.join(DATA_DIR, 'master-ami-borong.json');
 const TAHUN_MULA = 2024;

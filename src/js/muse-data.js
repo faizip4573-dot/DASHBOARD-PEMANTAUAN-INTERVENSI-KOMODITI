@@ -2,7 +2,10 @@
    Hanya memanggil /api/muse same-origin; tiada kunci atau rahsia dalam pelayar. */
 (function () {
   let cache = null;
-  function ambil(minggu) {
+  // 202 = pelayan masih membina cache dari Google Drive (larian pertama). Tunggu Retry-After dan cuba semula.
+  const MAKS_TUNGGU = 30; // ~5 minit pada 10 s setiap cubaan
+  const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+  function ambil(minggu, onPending, cubaan = 0) {
     if (location.protocol === 'file:') {
       const e = new Error('Memerlukan pelayan');
       e.kind = 'file';
@@ -13,6 +16,12 @@
     })
       .then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (r.status === 202) {
+          if (cubaan >= MAKS_TUNGGU) throw new Error('Data AI Muse masih dikemas kini');
+          if (typeof onPending === 'function') onPending();
+          const s = Math.min(60, Math.max(3, Number(r.headers.get('Retry-After')) || 10));
+          return tidur(s * 1000).then(() => ambil(minggu, onPending, cubaan + 1));
+        }
         return r.json();
       })
       .then((d) => {
@@ -24,12 +33,37 @@
   }
   // reuse=true: muat sekali sahaja untuk minggu semasa dan kongsi hasilnya (termasuk ralat) antara
   // EWS dan Intervensi semasa halaman dimuat. Cuba semula memanggil tanpa reuse (ambil baharu).
+  // Pemanggil yang berkongsi promise yang sama (reuse) juga dimaklumkan jika pelayan membalas 202.
+  let pendengarKongsi = [];
+  let kongsiMenunggu = false;
   function load(minggu, opts) {
     const reuse = !!(opts && opts.reuse) && !minggu;
-    if (reuse && cache) return cache;
-    const p = ambil(minggu);
-    if (reuse) cache = p;
-    else if (!minggu)
+    const onPending = opts && typeof opts.onPending === 'function' ? opts.onPending : null;
+    if (reuse && cache) {
+      if (onPending) {
+        if (kongsiMenunggu) onPending();
+        else pendengarKongsi.push(onPending);
+      }
+      return cache;
+    }
+    if (reuse) {
+      pendengarKongsi = onPending ? [onPending] : [];
+      kongsiMenunggu = false;
+    }
+    const maklum = reuse
+      ? () => {
+          kongsiMenunggu = true;
+          pendengarKongsi.forEach((f) => f());
+        }
+      : onPending;
+    const p = ambil(minggu, maklum);
+    if (reuse) {
+      cache = p;
+      p.then(
+        () => (kongsiMenunggu = false),
+        () => (kongsiMenunggu = false),
+      );
+    } else if (!minggu)
       p.then(
         () => (cache = p),
         () => {},

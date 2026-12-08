@@ -6,9 +6,9 @@
 // ID folder: MARGIN_RUJUKAN_FOLDER_ID (.env) atau lalai di bawah. Guna: npm run margin:ambil
 const fs = require('node:fs');
 const path = require('node:path');
-const M = require('../api/services/margin-kira.js');
-const pemetaanPo = require('../api/services/pemetaan-po.js');
-const DATA_DIR = require('../api/services/laluan-data.js');
+const M = require('../lib/services/margin-kira.js');
+const pemetaanPo = require('../lib/services/pemetaan-po.js');
+const DATA_DIR = require('../lib/services/laluan-data.js');
 const ROOT = path.join(__dirname, '..');
 try {
   process.loadEnvFile(path.join(ROOT, '.env'));

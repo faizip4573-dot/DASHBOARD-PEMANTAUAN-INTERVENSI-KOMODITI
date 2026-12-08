@@ -2756,7 +2756,7 @@
     box.dataset.sig = sig;
     box.innerHTML = `<div class="iv-ctl">
   ${pilihPO}
-  <label>Harga rujukan pasaran (${E(unit)})<input class="iv-in" type="number" id="ivRef" data-iv-in="ref" min="0.01" max="999" step="0.01" value="${r.ref}"><span class="iv-err" id="ivRefErr"></span><small id="ivRefHint"></small></label>
+  <label>Harga rujukan pasaran (${E(unit)})<input class="iv-in" type="number" id="ivRef" data-iv-in="ref" min="0.01" max="999" step="0.01" value="${fin(r.ref) ? r.ref : ''}"><span class="iv-err" id="ivRefErr"></span><small id="ivRefHint"></small></label>
   ${
     IV_MOB_PAPAR.wajaran
       ? `<label>Wajaran harga <b id="ivWPL">${s.mob.wPrice}%</b><input type="range" id="ivWP" data-iv-in="wp" min="0" max="100" step="5" value="${s.mob.wPrice}" aria-label="Wajaran harga"></label>
@@ -3125,7 +3125,7 @@
     return `<div class="iv-mr-harga"><div class="iv-mr-harga-l">${E(label)}${infoHTML(label)}</div><div class="iv-mr-harga-v">${ada ? `RM ${pr.actual.toFixed(2)} <small>${E(unit)}</small>` : '<span class="iv-mr-kosong">Tiada data</span>'}</div>${tkh ? `<span class="iv-mr-tkh" title="${E(pr.windowLabel || '')}">&#8635; ${E(blnLabel(tkh))}</span>` : ''}</div>`;
   }
   // Harga Cadangan Belian PO (ladang) / Jualan PO (borong) daripada /api/margin (enjin pelayan
-  // api/services/margin-kira.js; julat nisbah daripada fail margin rujukan Google Drive). Klien hanya memaparkan.
+  // lib/services/margin-kira.js; julat nisbah daripada fail margin rujukan Google Drive). Klien hanya memaparkan.
   const MRJ = { data: new Map(), memuat: new Set(), ralat: new Map() };
   function mrjAmbil(po, variety) {
     const k = po + '|' + variety;
@@ -3353,12 +3353,13 @@
     Hijau: { cls: 'ok', rank: 2 },
   };
   const ivDataService = {
-    async loadMuse(minggu, reuse) {
+    async loadMuse(minggu, reuse, onPending) {
       if (failFlags.muse) {
         failFlags.muse = false;
         throw new Error('Kegagalan data Muse disuntik (ujian)');
       }
-      return FamaMuse.load(minggu, { reuse });
+      // Pemuat dikongsi (muse-data.js) menunggu sendiri jika pelayan membalas 202 (cache sedang dibina).
+      return FamaMuse.load(minggu, { reuse, onPending });
     },
   };
   async function ivLoadMuse(minggu, reuse) {
@@ -3368,8 +3369,13 @@
     ivState.muse.page = 0;
     museMdClose(false);
     ivRender(['muse']);
+    const onPending = () => {
+      if (seq !== _museSeq || ivState.muse.status === 'pending') return;
+      ivState.muse.status = 'pending';
+      ivRender(['muse']);
+    };
     try {
-      const d = await ivDataService.loadMuse(minggu, reuse);
+      const d = await ivDataService.loadMuse(minggu, reuse, onPending);
       if (seq !== _museSeq) return;
       museData = d;
       ivState.muse.weekStart = d.minggu;
@@ -3509,6 +3515,11 @@
     if (ms.status !== 'ready') museMdClose(false);
     if (ms.status === 'loading') {
       body.innerHTML = '<div class="iv-empty" aria-busy="true">Memuatkan data AI Muse…</div>';
+      return;
+    }
+    if (ms.status === 'pending') {
+      body.innerHTML =
+        '<div class="iv-empty" aria-busy="true">Data AI Muse sedang diambil dari Google Drive buat kali pertama. Halaman akan dikemas kini secara automatik…</div>';
       return;
     }
     if (ms.status === 'file') {
