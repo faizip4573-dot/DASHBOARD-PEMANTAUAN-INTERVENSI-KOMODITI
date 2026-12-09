@@ -3367,7 +3367,7 @@ section.bottom-grid > .ews-panel {
 
 /* Legenda peta Pemantauan berkumpulan (rujukan reka bentuk pengguna): baris kumpulan bertajuk pil,
    pemisah menegak antara kumpulan, garis antara baris; kaki = nota warna daerah + butang ambang. */
-.map-legend.lg-grid {
+.lg-grid {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -3448,4 +3448,66 @@ section.bottom-grid > .ews-panel {
     padding-left: 0;
     border-left: 0;
   }
+}
+
+/* Legenda Intervensi (#ivLegend) guna susun atur kumpulan yang sama */
+#ivMapPanel .iv-legend.lg-grid,
+.iv-legend.lg-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  font-size: 11px;
+}
+.iv-legend.lg-grid .lg-baris {
+  justify-content: flex-start;
+}
+.iv-legend.lg-grid .lg-kaki {
+  justify-content: flex-end;
+}
+
+/* Legenda Intervensi: butang ambang di penjuru atas kanan (sebaris Status Harga); baris lebih rapat supaya
+   kotak alat peta (max-height 180px) tidak perlu ditatal */
+.iv-legend.lg-grid .lg-ambang {
+  margin-left: auto;
+  order: 0;
+}
+.iv-legend.lg-grid .lg-baris {
+  padding: 6px 0;
+}
+.iv-legend.lg-grid .lg-baris:last-child {
+  border-bottom: 0;
+}
+.iv-legend.lg-grid .lg-baris:first-child > .lg-kumpulan + .lg-ambang + .lg-kumpulan {
+  flex-basis: 100%;
+}
+.iv-legend.lg-grid .lg-baris:first-child {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.iv-legend.lg-grid .lg-baris:first-child > .lg-kumpulan:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: 12px;
+}
+.iv-legend.lg-grid .lg-baris:first-child > .lg-kumpulan:first-child .lg-isi {
+  flex-wrap: wrap;
+}
+.iv-legend.lg-grid .lg-ambang {
+  flex: none;
+}
+.iv-legend.lg-grid .lg-isi {
+  gap: 6px 12px;
+}
+.iv-legend.lg-grid .lg-kumpulan {
+  gap: 8px;
+}
+.iv-legend.lg-grid .lg-baris:first-child > .lg-kumpulan:first-child {
+  margin-right: 4px;
+  gap: 6px;
+}
+.iv-legend.lg-grid .lg-baris:first-child > .lg-kumpulan:first-child .lg-isi {
+  gap: 6px 10px;
 }

@@ -2239,15 +2239,47 @@
           : `<button type="button" class="iv-chip" aria-pressed="${s.institusiOn}" data-iv-act="outCat" data-iv-arg="institusi"><i class="iv-leg-i iv-inst-leg jenis-${glyphIns}"></i>${E(jenisIns.label)}${ins.sasaran.tambahan ? ' · ' + E(IV_TBHBY[ins.sasaran.id].label) + ' (PO tambahan)' : ''} (${n}${isu ? ' · ' + isu + ' beramaran' : ''})</button>`;
     } else insChip = chip('Pilih PO untuk melihat harga institusi', 'grey');
     $i('ivOutletChips').innerHTML = insChip;
-    $i('ivLegend').innerHTML =
-      `<span><i class="iv-leg-i iv-inst-leg jenis-${glyphIns}"></i>${E(jenisIns.label)} (warna = status harga)</span>` +
-      '<span><span class="arah-harga arah-naik" title="Harga naik" aria-label="Harga naik">▲</span>melepasi siling <span class="arah-harga arah-turun" title="Harga turun" aria-label="Harga turun">▼</span>di bawah lantai (pop-up dan senarai)' +
-      (window.NotaAmbang ? NotaAmbang.legendHTML() : '') +
-      '</span>' +
-      `<span><i class="iv-dot g"></i>Hijau: ${LV_LABEL.normal}</span><span><i class="iv-dot y"></i>Kuning: ${LV_LABEL.waspada}</span><span><i class="iv-dot r"></i>Merah: ${LV_LABEL.kritikal}</span><span><i class="iv-dot n"></i>Kelabu: ${LV_LABEL.tiada}</span>` +
-      (window.FamaPOT && FamaPOT.bil()
-        ? '<span><i class="tbh-leg" aria-hidden="true"></i>Petak = PO tambahan · Bulatan = PO utama</span>'
-        : '');
+    // Legenda berkumpulan, gaya sama dengan legenda peta Pemantauan (index.html .lg-grid): tajuk pil sebaris
+    // dengan petunjuk; kaki = butang ambang amaran harga. Teks petunjuk asal dikekalkan.
+    const lgK = (tajuk, isi) =>
+      `<div class="lg-kumpulan" aria-label="${E(tajuk)}"><span class="lg-tajuk">${E(tajuk)}</span><div class="lg-isi">${isi}</div></div>`;
+    const lgI = (h) => `<span class="legend-item">${h}</span>`;
+    const lv = $i('ivLegend');
+    lv.classList.add('lg-grid');
+    lv.innerHTML =
+      `<div class="lg-baris">${lgK(
+        'Status Harga',
+        lgI(`<i class="iv-dot g"></i>Hijau: ${LV_LABEL.normal}`) +
+          lgI(`<i class="iv-dot y"></i>Kuning: ${LV_LABEL.waspada}`) +
+          lgI(`<i class="iv-dot r"></i>Merah: ${LV_LABEL.kritikal}`) +
+          lgI(`<i class="iv-dot n"></i>Kelabu: ${LV_LABEL.tiada}`),
+      )}${
+        // Butang ambang di penjuru atas kanan, sebaris dengan Status Harga (tiada baris kaki)
+        window.NotaAmbang
+          ? '<button type="button" class="na-btn-teks lg-ambang" data-nota-ambang aria-expanded="false" aria-haspopup="dialog"><span class="na-btn-i" aria-hidden="true">i</span>Ambang amaran harga (sila klik)</button>'
+          : ''
+      }${lgK(
+        'Penanda Harga',
+        lgI(
+          '<span class="arah-harga arah-naik" title="Harga naik" aria-label="Harga naik">▲</span>melepasi siling',
+        ) +
+          lgI(
+            '<span class="arah-harga arah-turun" title="Harga turun" aria-label="Harga turun">▼</span>di bawah lantai (pop-up dan senarai)',
+          ),
+      )}</div>` +
+      `<div class="lg-baris">${lgK(
+        'Institusi',
+        lgI(
+          `<i class="iv-leg-i iv-inst-leg jenis-${glyphIns}"></i>${E(jenisIns.label)} (warna = status harga)`,
+        ),
+      )}${
+        window.FamaPOT && FamaPOT.bil()
+          ? lgK(
+              'Lain-lain',
+              lgI('<i class="tbh-leg" aria-hidden="true"></i>Petak = PO tambahan · Bulatan = PO utama'),
+            )
+          : ''
+      }</div>`;
     let dc = '';
     const insP = ivInstitusiPO({ semuaDaerah: true });
     const insSemua = insP.senarai.concat(insP.tiadaKoord);
