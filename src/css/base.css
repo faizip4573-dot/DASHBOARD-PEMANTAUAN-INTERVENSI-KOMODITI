@@ -3355,3 +3355,88 @@ section.bottom-grid > .ews-panel {
   border-radius: 50%;
   font: italic 700 10px/1 Georgia, 'Times New Roman', serif;
 }
+
+/* Legenda peta Pemantauan berkumpulan (rujukan reka bentuk pengguna): baris kumpulan bertajuk pil,
+   pemisah menegak antara kumpulan, garis antara baris; kaki = nota warna daerah + butang ambang. */
+.map-legend.lg-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 4px 15px 10px;
+}
+.lg-baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lg-kumpulan {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  max-width: 100%;
+}
+/* Jarak antara kumpulan dalam satu baris; tanpa pemisah menegak supaya kumpulan yang turun ke baris
+   baharu kekal sejajar di kiri */
+.lg-kumpulan {
+  margin-right: 36px;
+}
+.lg-tajuk {
+  flex: none;
+  white-space: nowrap;
+  padding: 2px 12px;
+  border: 1px solid var(--cyan);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--white);
+}
+.lg-isi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  min-width: 0;
+}
+@media (min-width: 901px) {
+  .lg-isi {
+    flex-wrap: nowrap;
+  }
+}
+/* Kumpulan tanpa petunjuk kelihatan (cth. Amaran Rasmi belum aktif, Lain-lain kosong) disembunyikan */
+.lg-kumpulan:not(:has(.legend-item:not([hidden]))) {
+  display: none;
+}
+.lg-baris:not(:has(.lg-kumpulan .legend-item:not([hidden]))) {
+  display: none;
+}
+.lg-kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 10px;
+}
+.lg-kaki #legendDaerah {
+  font-style: italic;
+}
+@media (max-width: 900px) {
+  .lg-baris {
+    flex-wrap: wrap;
+    gap: 10px 0;
+  }
+  .lg-kumpulan {
+    flex-basis: 100%;
+  }
+  .lg-kumpulan + .lg-kumpulan {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}

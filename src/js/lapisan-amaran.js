@@ -540,8 +540,8 @@
       k = document.createElement('span');
       k.className = 'legend-item legend-amaran';
       k.id = 'legendAmaran';
-      const akhir = l.querySelector('.legend-item[style*="margin-left"]');
-      l.insertBefore(k, akhir || null);
+      // Kumpulan "Amaran Rasmi" dalam legenda berkumpulan; sandaran: hujung legenda
+      (document.getElementById('legendAmaranSlot') || l).append(k);
     }
     const w = warnaTahap();
     if (!k.dataset.siap) {

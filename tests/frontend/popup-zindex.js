@@ -126,9 +126,14 @@ function fixtureCuaca() {
         document.querySelectorAll('.po-marker').length > 0,
       { timeout: 30000 },
     );
-    await page.evaluate(() =>
-      document.getElementById('map').scrollIntoView({ block: 'start', behavior: 'instant' }),
-    );
+    // Letak peta di bawah bar penapis melekit (legenda berkumpulan menjadikan halaman lebih tinggi, jadi
+    // scrollIntoView boleh menolak bahagian atas peta ke bawah bar penapis)
+    await page.evaluate(() => {
+      document.getElementById('map').scrollIntoView({ block: 'start', behavior: 'instant' });
+      const fb = document.querySelector('.filterbar');
+      const h = fb && getComputedStyle(fb).position === 'sticky' ? fb.getBoundingClientRect().bottom : 0;
+      if (h > 0) window.scrollBy({ top: -h - 8, behavior: 'instant' });
+    });
     return { page, masalah };
   }
   // letakkan penanda PO + sentimen tiruan merentasi kotak pop-up supaya setiap titik ada penanda di bawah

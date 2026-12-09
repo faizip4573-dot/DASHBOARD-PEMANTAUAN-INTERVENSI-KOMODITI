@@ -94,10 +94,11 @@
   font-size: 11px;
   opacity: 0.85;
 }
+/* Butang PO Tambahan (peta Intervensi): atas kanan, di sebelah kiri kawalan zum MapLibre */
 .iv-po-tbh-ctl {
   position: absolute;
-  left: 10px;
-  bottom: 28px;
+  top: 10px;
+  right: 50px;
   z-index: 3;
 }
 

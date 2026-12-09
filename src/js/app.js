@@ -2055,7 +2055,9 @@ if (window.FamaPOT) {
     }
     renderAll();
   });
-  FamaPOT.pasangLegenda(document.querySelector('.map-legend'));
+  FamaPOT.pasangLegenda(
+    document.getElementById('legendLain') || document.querySelector('.map-legend'),
+  );
 }
 let mapCaptionAsas = '';
 function renderMapCaption() {

@@ -427,10 +427,8 @@
     i.setAttribute('aria-hidden', 'true');
     i.append(glif());
     s.append(i, document.createTextNode('Sentimen berlokasi (AI Muse): Hijau / Kuning / Merah'));
-    const akhir = [...lg.children].find((c) =>
-      /margin-left:\s*auto/.test(c.getAttribute('style') || ''),
-    );
-    lg.insertBefore(s, akhir || null);
+    // Kumpulan "Lain-lain" dalam legenda berkumpulan; sandaran: hujung legenda
+    (document.getElementById('legendLain') || lg).append(s);
     s.hidden = !ST.tunjuk;
   }
 

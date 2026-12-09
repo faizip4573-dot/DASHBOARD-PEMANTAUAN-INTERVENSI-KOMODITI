@@ -200,17 +200,34 @@
                   <div class="num" id="mapPOCount">12</div>
                 </div>
               </div>
-              <div class="map-legend">
-                <span class="legend-item"><i class="dot green"></i>Hijau: Stabil</span
-                ><span class="legend-item"><i class="dot yellow"></i>Kuning: Perlu Perhatian</span
-                ><span class="legend-item"><i class="dot red"></i>Merah: Kritikal</span
-                ><span class="legend-item"><i class="dot grey"></i>Kelabu: Tiada ambang</span
-                ><span class="legend-item legend-arah" title="Arah amaran harga"
-                  ><span class="arah-harga arah-naik" title="Harga naik" aria-label="Harga naik">▲</span>melepasi siling<span class="arah-harga arah-turun" title="Harga turun" aria-label="Harga turun">▼</span
-                  >di bawah lantai (ladang, borong dan runcit; dalam pop-up)</span
-                ><span class="legend-item" id="legendDaerah"
-                  >Warna kawasan daerah = status harga</span
-                ><span class="legend-item"
+              <!-- Legenda disusun dalam kumpulan bertajuk (baris: Status Harga | Penanda Harga, JPS | Amaran Rasmi,
+                   Lain-lain; kaki: nota warna daerah + butang ambang). Teks petunjuk asal dikekalkan. -->
+              <div class="map-legend lg-grid">
+                <div class="lg-baris">
+                  <div class="lg-kumpulan" aria-label="Status Harga">
+                    <span class="lg-tajuk">Status Harga</span>
+                    <div class="lg-isi">
+                      <span class="legend-item"><i class="dot green"></i>Hijau: Stabil</span
+                      ><span class="legend-item"><i class="dot yellow"></i>Kuning: Perlu Perhatian</span
+                      ><span class="legend-item"><i class="dot red"></i>Merah: Kritikal</span
+                      ><span class="legend-item"><i class="dot grey"></i>Kelabu: Tiada ambang</span>
+                    </div>
+                  </div>
+                  <div class="lg-kumpulan" aria-label="Penanda Harga">
+                    <span class="lg-tajuk">Penanda Harga</span>
+                    <div class="lg-isi legend-arah" title="Arah amaran harga">
+                      <span class="legend-item"
+                        ><span class="arah-harga arah-naik" title="Harga naik" aria-label="Harga naik">▲</span>melepasi siling</span
+                      ><span class="legend-item"
+                        ><span class="arah-harga arah-turun" title="Harga turun" aria-label="Harga turun">▼</span>di bawah lantai (ladang, borong dan runcit; dalam pop-up)</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="lg-baris">
+                  <div class="lg-kumpulan" aria-label="JPS">
+                    <span class="lg-tajuk">JPS</span>
+                    <div class="lg-isi">
+                <span class="legend-item"
                   ><svg class="bj-ikon" viewBox="0 0 64 64" aria-hidden="true">
                     <circle
                       cx="32"
@@ -263,8 +280,26 @@
                       stroke-width="4.5"
                       stroke-linecap="round"
                     /></svg
-                  >Amaran / Bahaya</span
-                ><span class="legend-item" style="margin-left: auto"><button type="button" class="na-btn-teks" data-nota-ambang aria-expanded="false" aria-haspopup="dialog"><span class="na-btn-i" aria-hidden="true">i</span>Ambang amaran harga (sila klik)</button></span>
+                  >Amaran / Bahaya</span>
+                    </div>
+                  </div>
+                  <!-- Diisi oleh lapisan-amaran.js bila lapisan Amaran Rasmi aktif; tersembunyi jika kosong -->
+                  <div class="lg-kumpulan" aria-label="Amaran Rasmi">
+                    <span class="lg-tajuk">Amaran Rasmi</span>
+                    <div class="lg-isi" id="legendAmaranSlot"></div>
+                  </div>
+                </div>
+                <!-- Petunjuk lain (PO tambahan, sentimen AI Muse) dipasang oleh JS; tersembunyi jika kosong -->
+                <div class="lg-baris">
+                  <div class="lg-kumpulan" aria-label="Lain-lain">
+                    <span class="lg-tajuk">Lain-lain</span>
+                    <div class="lg-isi" id="legendLain"></div>
+                  </div>
+                </div>
+                <div class="lg-kaki">
+                  <span class="legend-item" id="legendDaerah">Warna kawasan daerah = status harga</span>
+                  <button type="button" class="na-btn-teks" data-nota-ambang aria-expanded="false" aria-haspopup="dialog"><span class="na-btn-i" aria-hidden="true">i</span>Ambang amaran harga (sila klik)</button>
+                </div>
               </div>
               <div class="map-detail" id="mapDetail" hidden style="display: none"></div>
               <div
