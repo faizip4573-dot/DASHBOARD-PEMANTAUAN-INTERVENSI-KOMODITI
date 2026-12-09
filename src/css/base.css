@@ -72,14 +72,23 @@ a {
 .logo {
   width: 53px;
   height: 53px;
+  flex: none;
   border-radius: 15px;
-  background: linear-gradient(135deg, #83d93c 0 35%, #22c2dc 35% 65%, #2879db 65%);
-  display: grid;
-  place-items: center;
-  font-size: 25px;
-  color: #061126;
-  font-weight: 900;
+  background: #fff;
+  padding: 5px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   box-shadow: 0 0 30px #13aefc32;
+}
+.logo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
 }
 .eyebrow {
   color: var(--t77a8c8);

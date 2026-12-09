@@ -1,15 +1,15 @@
 'use strict';
 // Ujian Cadangan Harga Belian/Jualan PO (versi 2):
-//  - api/services/margin-kira.js: parse CSV, ID fail folder Drive, gabung Median + Min Max, pilih margin
+//  - lib/services/margin-kira.js: parse CSV, ID fail folder Drive, gabung Median + Min Max, pilih margin
 //    (daerah > negeri > kebangsaan, tahun terkini, median merentas daerah), formula pengguna.
-//  - api/services/master-ami.js: baris DAX -> cache, purata AMI Borong (PO > negeri > kebangsaan).
-//  - api/services/margin-rujukan.js: jawab() dengan fixture sebenar.
+//  - lib/services/master-ami.js: baris DAX -> cache, purata AMI Borong (PO > negeri > kebangsaan).
+//  - lib/services/margin-rujukan.js: jawab() dengan fixture sebenar.
 // Tiada rangkaian. Jalankan: node --no-warnings tests/api/margin-unit.js
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const M = require('../../api/services/margin-kira.js');
-const MA = require('../../api/services/master-ami.js');
+const M = require('../../lib/services/margin-kira.js');
+const MA = require('../../lib/services/master-ami.js');
 
 const FX = path.join(__dirname, '..', 'fixtures');
 const senarai = [];
@@ -288,7 +288,7 @@ ok('hargaAmi: bulan terkini PO; sandaran negeri dan kebangsaan; unit dominan', (
 process.env.MASTER_AMI_FILE = path.join(FX, 'master-ami-borong.json');
 process.env.MARGIN_RUJUKAN_FILE = path.join(FX, 'margin-rujukan.json');
 process.env.SISDA_FILE = path.join(FX, 'tiada-sisda.json');
-const R = require('../../api/services/margin-rujukan.js');
+const R = require('../../lib/services/margin-rujukan.js');
 const C = R.bacaCache();
 ok('jawab: PO dengan data (Perai, Bayam) -> versi 2, AMI aras PO, jualan + belian', () => {
   const j = R.jawab(C, { po: 'penang', variety: 'BAYAM' });

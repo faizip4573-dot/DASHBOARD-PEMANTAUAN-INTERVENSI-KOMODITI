@@ -1,7 +1,7 @@
 /* Nota ambang amaran harga (kongsi tab Pemantauan dan Intervensi).
    A) Butang (i) "Cara amaran dikira" di legenda peta: kotak nota dibuka bila diklik (Esc / klik luar menutup).
    B) "Lihat ambang" bagi satu rekod harga: jadual nilai ambang sebenar dan status setiap syarat.
-   Peraturan sama dengan pelayan (api/services/harga-db-kira.js nilaiAlarm). Tiada onclick sebaris (CSP). */
+   Peraturan sama dengan pelayan (lib/services/harga-db-kira.js nilaiAlarm). Tiada onclick sebaris (CSP). */
 (function (root) {
   'use strict';
   const Z_KUNING = 1,

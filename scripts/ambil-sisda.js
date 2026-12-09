@@ -4,10 +4,10 @@
 // Rahsia (DB_HARGA_*) dibaca daripada .env dan tidak dicetak. Guna: npm run sisda:ambil
 const fs = require('node:fs');
 const path = require('node:path');
-const util = require('../api/services/util-rangkaian.js');
-const kira = require('../api/services/harga-db-kira.js');
-const hargaDb = require('../api/services/harga-db.js');
-const DATA_DIR = require('../api/services/laluan-data.js');
+const util = require('../lib/services/util-rangkaian.js');
+const kira = require('../lib/services/harga-db-kira.js');
+const hargaDb = require('../lib/services/harga-db.js');
+const DATA_DIR = require('../lib/services/laluan-data.js');
 const ROOT = path.join(__dirname, '..');
 try {
   process.loadEnvFile(path.join(ROOT, '.env'));

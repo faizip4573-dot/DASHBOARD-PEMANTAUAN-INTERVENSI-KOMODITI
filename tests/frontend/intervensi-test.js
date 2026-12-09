@@ -1,7 +1,7 @@
-// Ujian Tab Intervensi (index.html melalui api/server.js). Jalankan dari root: node --no-warnings tests/frontend/intervensi-test.js
+// Ujian Tab Intervensi (index.html melalui lib/server.js). Jalankan dari root: node --no-warnings tests/frontend/intervensi-test.js
 // Ujian lama, tidak dalam npm test: asersi bekalan/stok, kesiapsiagaan logistik, id komoditi dummy dan label DATA DUMMY sudah tidak berlaku (data dummy dibuang); jangan dijadikan penanda regresi.
 const fs=require('fs');const os=require('os');const path=require('path');const cp=require('child_process');
-const puppeteer=require(path.resolve(__dirname,'../../.agents/tasks/bt/node_modules/puppeteer-core'));const server=require('../../api/server.js');require('../helpers/cuaca-fixture.js').pasangCache();require('../helpers/banjir-fixture.js').pasangSemuaCache();require('../helpers/muse-fixture.js').pasangCacheMuse(); // /api/cuaca deterministik (cuaca sebenar menggantikan senario dummy S01-S03/banjir)
+const puppeteer=require(path.resolve(__dirname,'../../.agents/tasks/bt/node_modules/puppeteer-core'));const server=require('../../lib/server.js');require('../helpers/cuaca-fixture.js').pasangCache();require('../helpers/banjir-fixture.js').pasangSemuaCache();require('../helpers/muse-fixture.js').pasangCacheMuse(); // /api/cuaca deterministik (cuaca sebenar menggantikan senario dummy S01-S03/banjir)
 const ROOT=path.resolve(__dirname,'..','..'),A=path.join(ROOT,'.agents','tasks'),T=fs.mkdtempSync(path.join(os.tmpdir(),'iv-test-'));const EDGE=process.env.BROWSER_PATH||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 let NEW;
 const OLD='file:///'+path.join(A,'backup-before-intervensi.html').replace(/\\/g,'/');
